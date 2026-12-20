@@ -211,7 +211,12 @@ final class ServiceInvoicesResource extends AbstractResource
     }
 
     /**
-     * Snapshot de status (flowStatus + flowMessage no mínimo).
+     * Snapshot de status: `id`, `status`, `flowStatus` e `flowMessage`.
+     *
+     * A API não tem rota própria de status para NFS-e. O método lê a nota pela
+     * mesma rota do {@see self::retrieve()} e devolve só os campos de status que
+     * vieram na resposta. Até a 3.5.1 ele chamava `.../serviceinvoices/{id}/status`,
+     * que não existe nas specs v1, v3 e RTC, e a API respondia 400.
      *
      * @return array<string, mixed>
      */
@@ -222,9 +227,12 @@ final class ServiceInvoicesResource extends AbstractResource
     ): array {
         $companyId = IdValidator::companyId($companyId);
         $invoiceId = IdValidator::invoiceId($invoiceId);
-        $response = $this->httpGet("/companies/{$companyId}/serviceinvoices/{$invoiceId}/status", options: $options);
+        $response = $this->httpGet("/companies/{$companyId}/serviceinvoices/{$invoiceId}", options: $options);
 
-        return $this->decodeBody($response->body);
+        return array_intersect_key(
+            $this->decodeBody($response->body),
+            array_flip(['id', 'status', 'flowStatus', 'flowMessage']),
+        );
     }
 
     /**

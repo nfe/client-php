@@ -144,8 +144,12 @@ final class Client
 
         $headers = $request->headers;
 
+        // The key goes raw, with no scheme prefix: `Authorization: <key>`. This is the
+        // form the public docs show, and the API gateway accepts it for both the v1 API
+        // key and the v2 key (`brs_…`/`brg_…`). `Basic <key>` (sent up to 3.5.1) is not
+        // recognized for v2 keys, and `Bearer <key>` rejects v1 keys.
         if (!$this->hasHeader($headers, 'Authorization')) {
-            $headers['Authorization'] = 'Basic ' . $apiKey;
+            $headers['Authorization'] = $apiKey;
         }
         if (!$this->hasHeader($headers, 'User-Agent')) {
             $headers['User-Agent'] = UserAgent::build($this->config->userAgentSuffix);

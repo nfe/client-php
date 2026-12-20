@@ -13,7 +13,7 @@ sendEmail(string $companyId, string $invoiceId, ?RequestOptions $options = null)
 downloadPdf(string $companyId, string $invoiceId, ?RequestOptions $options = null): string       // raw bytes
 downloadXml(string $companyId, string $invoiceId, ?RequestOptions $options = null): string
 downloadCancellationXml(string $companyId, string $invoiceId, ?RequestOptions $options = null): string   // cancellation-event XML (v3.5.0)
-getStatus(string $companyId, string $invoiceId, ?RequestOptions $options = null): array           // {flowStatus, flowMessage, ...}
+getStatus(string $companyId, string $invoiceId, ?RequestOptions $options = null): array           // {id, status, flowStatus, flowMessage}
 findByExternalId(string $companyId, string $externalId, ?RequestOptions $options = null): ?ServiceInvoice   // dedicated /external route (v3.2.0)
 static isDuplicateExternalId(ApiErrorException $e): bool   // matches the 400 duplicate-externalId rejection (v3.2.0)
 ```
@@ -21,7 +21,7 @@ static isDuplicateExternalId(ApiErrorException $e): bool   // matches the 400 du
 - `create()` returns a **union** — discriminate with `instanceof Nfe\Response\Pending` / `Issued`. HTTP 202 → `Pending` (built from the `Location` header; no body). A 202 **without** `Location` throws `InvalidRequestException`. HTTP 201 → `Issued`; `$issued->resource()` is a `ServiceInvoice`.
 - `list()` is **page-style**, `pageIndex` **1-based**: `['pageIndex' => 1, 'pageCount' => 50, 'issuedBegin' => ..., 'issuedEnd' => ...]`. Returns `ListResponse` (`->data` = `ServiceInvoice[]`, `->page`).
 - `cancel()` is synchronous and returns the updated `ServiceInvoice` DTO.
-- `getStatus()` is unique to service invoices (lightweight status endpoint). Product/consumer have none.
+- `getStatus()` is unique to service invoices. It reads the invoice (same route as `retrieve()`) and returns only `id`, `status`, `flowStatus` and `flowMessage`. Up to 3.5.1 it called a `/status` route that does not exist and got 400. Product/consumer have none.
 - `downloadCancellationXml()` (v3.5.0) returns the cancellation-event XML (`e110001`, **National environment only**). A `NotFoundException` is the **expected** answer when no cancellation XML exists: legacy providers (ABRASF, Paulistana…), non-National environment, or invoice not yet cancelled — treat it as "no cancellation XML", not as a bad ID. When both submitted and authorised event XML exist, the API returns the authorised one.
 - **No `createAndWait`, no `createBatch`** (deferred post-v3.0).
 

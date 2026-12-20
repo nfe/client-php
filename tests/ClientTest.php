@@ -7,6 +7,7 @@ use Nfe\Config;
 use Nfe\Environment;
 use Nfe\Exception\InvalidRequestException;
 use Nfe\Http\Request;
+use Nfe\Http\RequestOptions;
 use Nfe\Http\Response;
 use Nfe\Http\RetryPolicy;
 use Nfe\Resource\ServiceInvoicesResource;
@@ -65,8 +66,43 @@ it('injects Authorization and User-Agent into outgoing requests', function (): v
     $client->send(new Request('GET', 'https://api.nfe.io', '/v1/x'));
 
     $sent = $mock->lastRequest();
-    expect($sent?->headers['Authorization'])->toBe('Basic my-key');
+    expect($sent?->headers['Authorization'])->toBe('my-key');
     expect($sent?->headers['User-Agent'])->toStartWith('Nfe-PHP/');
+});
+
+it('sends the API key raw in Authorization, with no Basic or Bearer prefix', function (string $key): void {
+    $mock = (new MockTransport())->push(new Response(200, [], '{}'));
+
+    $client = new Client(config: new Config(
+        apiKey: $key,
+        retry: RetryPolicy::none(),
+        transport: $mock,
+    ));
+
+    $client->send(new Request('GET', 'https://api.nfe.io', '/v1/x'));
+
+    $header = $mock->lastRequest()?->headers['Authorization'];
+    expect($header)->toBe($key);
+    expect($header)->not->toStartWith('Basic ');
+    expect($header)->not->toStartWith('Bearer ');
+})->with([
+    'v1 API key'                  => ['a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6'],
+    'v2 key, one subscription'    => ['brs_' . str_repeat('x', 36)],
+    'v2 key, whole account'       => ['brg_' . str_repeat('y', 36)],
+]);
+
+it('sends the per-request apiKey raw too', function (): void {
+    $mock = (new MockTransport())->push(new Response(200, [], '{"id":"x"}'));
+
+    $client = new Client(config: new Config(
+        apiKey: 'main-key',
+        retry: RetryPolicy::none(),
+        transport: $mock,
+    ));
+
+    $client->serviceInvoices->retrieve('co-1', 'inv-1', new RequestOptions(apiKey: 'brs_tenant-key'));
+
+    expect($mock->lastRequest()?->headers['Authorization'])->toBe('brs_tenant-key');
 });
 
 it('appends the userAgentSuffix to the User-Agent header', function (): void {
@@ -107,9 +143,9 @@ it('routes data-services resource calls with dataApiKey when set', function (): 
     $client->naturalPersonLookup->getStatus('12345678901', '1990-01-15');
 
     $sent = $mock->sent();
-    expect($sent[0]->headers['Authorization'])->toBe('Basic data-key');
-    expect($sent[1]->headers['Authorization'])->toBe('Basic data-key');
-    expect($sent[2]->headers['Authorization'])->toBe('Basic data-key');
+    expect($sent[0]->headers['Authorization'])->toBe('data-key');
+    expect($sent[1]->headers['Authorization'])->toBe('data-key');
+    expect($sent[2]->headers['Authorization'])->toBe('data-key');
 });
 
 it('routes emission resource calls with the main apiKey even when dataApiKey is set', function (): void {
@@ -124,7 +160,7 @@ it('routes emission resource calls with the main apiKey even when dataApiKey is 
 
     $client->serviceInvoices->retrieve('co-1', 'inv-1');
 
-    expect($mock->lastRequest()?->headers['Authorization'])->toBe('Basic main-key');
+    expect($mock->lastRequest()?->headers['Authorization'])->toBe('main-key');
 });
 
 it('falls back to main apiKey for data-services calls when dataApiKey is null', function (): void {
@@ -138,7 +174,7 @@ it('falls back to main apiKey for data-services calls when dataApiKey is null', 
 
     $client->addresses->lookupByPostalCode('01310-100');
 
-    expect($mock->lastRequest()?->headers['Authorization'])->toBe('Basic main-key');
+    expect($mock->lastRequest()?->headers['Authorization'])->toBe('main-key');
 });
 
 it('does not overwrite Authorization or User-Agent when caller already set them', function (): void {

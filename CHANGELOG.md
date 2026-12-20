@@ -7,6 +7,41 @@ e este projeto segue [Versionamento Semântico](https://semver.org/lang/pt-BR/sp
 
 ## [Unreleased]
 
+## [3.6.0] — 2026-12-20
+
+### Adicionado
+
+- **Suporte à chave de API v2** (`brs_` e `brg_`) (#45): conta nova da NFE.io
+  recebe só a chave v2. O SDK agora envia a chave crua no cabeçalho
+  `Authorization`, sem prefixo: `Authorization: <chave>`. Esse é o formato da
+  documentação pública, e a API aceita nele a chave v1 e a chave v2. Quem usa a
+  chave v1 não precisa mudar nada.
+
+### Alterado
+
+- **Cabeçalho de autenticação sem o prefixo `Basic`** (#45): até a 3.5.1, o SDK
+  enviava `Authorization: Basic <chave>`. A API recusa a chave v2 nesse formato,
+  com HTTP 401 em todas as rotas autenticadas. Quem já envia o próprio
+  `Authorization`, pelos headers da requisição, não é afetado: o SDK não
+  sobrescreve esse cabeçalho.
+
+### Corrigido
+
+- **`serviceInvoices->getStatus()` chamava uma rota que não existe**: o método
+  pedia `/v1/companies/{id}/serviceinvoices/{id}/status`, que não está nas specs
+  de NFS-e v1, v3 e RTC, e a API respondia 400. Todo laço de polling que seguia a
+  documentação falhava. Agora o método lê a nota pela mesma rota do
+  `retrieve()` e devolve só os campos de status que vierem na resposta: `id`,
+  `status`, `flowStatus` e `flowMessage`. O retorno continua sendo `array`.
+
+### Documentação
+
+- README, `docs/configuration.md` e a skill `nfeio-php-sdk` explicam a chave v2:
+  criar a chave para uma assinatura só (`brs_`), porque a `brg_` recebe 403
+  `token.resource_out_of_scope` nas rotas do SDK, e a limitação de dezembro de
+  2026 — sem `taxpayer:read` e `taxpayer.certificate:read`, os métodos de
+  `companies` que leem empresas e certificados lançam `AuthorizationException`.
+
 ## [3.5.1] — 2026-10-28
 
 ### Corrigido
