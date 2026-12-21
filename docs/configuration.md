@@ -58,11 +58,13 @@ prefixo. Esse formato serve para a chave v1 e para a chave v2. Até a 3.5.1, o S
 enviava `Basic <chave>`, e a API recusa a chave v2 nesse formato (HTTP 401).
 
 Crie a chave v2 para **uma assinatura só** (prefixo `brs_`). A chave `brg_`
-(conta inteira ou mais de uma assinatura) não alcança as rotas do SDK, e a API
-responde 403 com `token.resource_out_of_scope`. Em dezembro de 2026, a chave v2
-ainda não recebe as permissões `taxpayer:read` e `taxpayer.certificate:read`: os
-métodos de `companies` que leem empresas ou certificados lançam
-`AuthorizationException` (HTTP 403). Veja a seção "Chave de API v2" do README.
+(conta inteira ou mais de uma assinatura) não alcança as rotas do SDK: a API
+responde 403 `token.resource_out_of_scope` nas rotas de notas e 404
+`token.subscription_unresolved` nos webhooks da conta. Enquanto a chave v2 não
+receber as permissões `taxpayer:read` e `taxpayer.certificate:read` (situação
+verificada em dezembro de 2026), os métodos de `companies` que leem empresas ou
+certificados lançam `AuthorizationException` (HTTP 403). Veja a seção "Chave de
+API v2" do README.
 :::
 
 ## Opções avançadas — somente em `Nfe\Config`

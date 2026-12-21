@@ -38,9 +38,11 @@ e este projeto segue [Versionamento Semântico](https://semver.org/lang/pt-BR/sp
 
 - README, `docs/configuration.md` e a skill `nfeio-php-sdk` explicam a chave v2:
   criar a chave para uma assinatura só (`brs_`), porque a `brg_` recebe 403
-  `token.resource_out_of_scope` nas rotas do SDK, e a limitação de dezembro de
-  2026 — sem `taxpayer:read` e `taxpayer.certificate:read`, os métodos de
-  `companies` que leem empresas e certificados lançam `AuthorizationException`.
+  `token.resource_out_of_scope` nas rotas de notas e 404
+  `token.subscription_unresolved` nos webhooks da conta. Também explicam que,
+  enquanto a chave v2 não receber `taxpayer:read` e `taxpayer.certificate:read`
+  (situação verificada em dezembro de 2026), os métodos de `companies` que leem
+  empresas e certificados lançam `AuthorizationException`.
 
 ## [3.5.1] — 2026-10-28
 

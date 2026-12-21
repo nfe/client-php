@@ -131,18 +131,21 @@ Ao criar a chave v2 no app.nfe.io:
 - **Escolha uma assinatura só.** Assim a chave recebe o prefixo `brs_`. As
   rotas que o SDK usa (`/v1/companies/{id}/…`) não informam a assinatura. A
   chave `brg_`, criada para a conta inteira ou para mais de uma assinatura, não
-  alcança essas rotas, e a API responde 403 com `token.resource_out_of_scope`.
+  alcança essas rotas. A API recusa a chave com 403
+  `token.resource_out_of_scope` nas rotas de notas e com 404
+  `token.subscription_unresolved` nos webhooks da conta.
 - **Marque as permissões das operações que você usa**, por exemplo emitir e
   consultar NFS-e e consultar e gerenciar webhooks. Se a chave também tiver as
   permissões das consultas de dados, ela serve às duas famílias: sem
   `dataApiKey`, o SDK usa a `apiKey` nas consultas.
 
-**Limitação em dezembro de 2026:** a chave v2 ainda não recebe as permissões de
-leitura do cadastro da empresa (`taxpayer:read`) e do certificado
-(`taxpayer.certificate:read`). Com chave v2, os métodos de `$nfe->companies` que
-leem empresas ou certificados lançam `Nfe\Exception\AuthorizationException`
-(HTTP 403). As operações de NFS-e, NF-e e webhooks não dependem dessas
-permissões. O corpo da resposta informa a permissão que falta:
+**Limitação atual:** enquanto a chave v2 não receber as permissões de leitura do
+cadastro da empresa (`taxpayer:read`) e do certificado
+(`taxpayer.certificate:read`), situação verificada em dezembro de 2026, os
+métodos de `$nfe->companies` que leem empresas ou certificados lançam
+`Nfe\Exception\AuthorizationException` (HTTP 403) com chave v2. As operações de
+NFS-e, NF-e e webhooks não dependem dessas permissões. O corpo da resposta
+informa a permissão que falta:
 
 ```php
 try {
