@@ -98,6 +98,16 @@ $alerta = $nfe->companies->checkCertificateExpiration($company->id, thresholdDay
 $vencendo = $nfe->companies->getCompaniesWithExpiringCertificates(thresholdDays: 30);
 ```
 
+:::note Erros na varredura
+`getCompaniesWithCertificates()` e `getCompaniesWithExpiringCertificates()`
+pulam a empresa cujo certificado não pôde ser lido, por exemplo com HTTP 404.
+Falha de credencial (`AuthenticationException`, HTTP 401) ou de permissão
+(`AuthorizationException`, HTTP 403) atinge todas as empresas, e os dois métodos
+a relançam. Assim, "não consegui ler" nunca vira "nenhum certificado vencendo".
+A chave de API v2 não lê certificado: com ela, os dois métodos lançam
+`AuthorizationException`.
+:::
+
 ## Veja também
 
 - [Pessoas jurídicas](./legal-people.md) e [Pessoas físicas](./natural-people.md) — tomadores vinculados à empresa.

@@ -7,6 +7,18 @@ e este projeto segue [Versionamento Semântico](https://semver.org/lang/pt-BR/sp
 
 ## [Unreleased]
 
+### Corrigido
+
+- **Varredura de certificados não engole mais falha de credencial ou de
+  permissão**: `getCompaniesWithCertificates()` e
+  `getCompaniesWithExpiringCertificates()` pulavam qualquer empresa cujo
+  certificado não pudesse ser lido (`catch (Throwable)`). Com uma chave sem
+  permissão para ler certificados, o resultado era uma lista vazia, sem erro: um
+  monitor de vencimento concluía "nenhum certificado vencendo" sem ter lido
+  nenhum. Agora os dois métodos relançam `AuthenticationException` (401) e
+  `AuthorizationException` (403). Os demais erros de uma empresa, como 404,
+  continuam fazendo o método pular essa empresa.
+
 ### Documentação
 
 - **Certificado digital com chave v2**: a documentação da 3.6.0 tratava a
