@@ -7,6 +7,17 @@ e este projeto segue [Versionamento Semântico](https://semver.org/lang/pt-BR/sp
 
 ## [Unreleased]
 
+### Documentação
+
+- **Certificado digital com chave v2**: a documentação da 3.6.0 tratava a
+  leitura do certificado como uma permissão que a chave v2 ainda iria receber.
+  Na verdade, a leitura do certificado não está disponível para chave de API,
+  por decisão da plataforma. Com chave v2, `getCertificateStatus()`,
+  `checkCertificateExpiration()`, `getCompaniesWithCertificates()` e
+  `getCompaniesWithExpiringCertificates()` lançam `AuthorizationException`. O
+  README, o `docs/configuration.md` e a skill `nfeio-php-sdk` foram corrigidos.
+  A leitura de empresas continua dependendo da permissão `taxpayer:read`.
+
 ## [3.6.0] — 2026-12-21
 
 ### Adicionado
