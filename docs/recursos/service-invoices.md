@@ -36,7 +36,7 @@ recurso de nota que usa o host `api.nfe.io`; os demais usam `api.nfse.io`.
 | `downloadPdf($companyId, $invoiceId)` | PDF da nota. | `string` (bytes crus) |
 | `downloadXml($companyId, $invoiceId)` | XML da nota. | `string` (bytes crus) |
 | `downloadCancellationXml($companyId, $invoiceId)` | XML do evento de cancelamento (`e110001`, ambiente Nacional). | `string` (bytes crus) |
-| `getStatus($companyId, $invoiceId)` | Snapshot leve de status. | `array` (`flowStatus`, `flowMessage`, …) |
+| `getStatus($companyId, $invoiceId)` | Snapshot de status: lê a nota e devolve só os campos de status. | `array` (`id`, `status`, `flowStatus`, `flowMessage`) |
 
 As opções de `list()` incluem `pageIndex` (**1-based**), `pageCount`,
 `issuedBegin` e `issuedEnd`. Todo método aceita ainda um
@@ -77,7 +77,7 @@ if ($result instanceof Pending) {
 
 ## Acompanhar até um estado terminal (polling)
 
-Use `getStatus()` — endpoint leve que devolve `flowStatus`/`flowMessage` — com
+Use `getStatus()` — que lê a nota e devolve `flowStatus`/`flowMessage` — com
 `Nfe\Util\FlowStatus::isTerminal()`:
 
 ```php

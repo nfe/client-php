@@ -77,6 +77,48 @@ it('routes to api.nfe.io/v1', function (): void {
     expect($sent?->method)->toBe('GET');
 });
 
+it('getStatus reads the invoice route, not a /status route', function (): void {
+    $mock = (new MockTransport())->push(new Response(200, [], '{"id":"inv-001","status":"Issued","flowStatus":"Issued"}'));
+    $client = buildSvcClient($mock);
+
+    $client->serviceInvoices->getStatus('abc', 'inv-001');
+
+    $sent = $mock->lastRequest();
+    expect($sent?->baseUrl)->toBe('https://api.nfe.io');
+    expect($sent?->path)->toBe('/v1/companies/abc/serviceinvoices/inv-001');
+    expect($sent?->method)->toBe('GET');
+});
+
+it('getStatus returns only the status fields of the invoice', function (): void {
+    $body = json_encode([
+        'id'             => 'inv-001',
+        'status'         => 'Issued',
+        'flowStatus'     => 'Issued',
+        'flowMessage'    => null,
+        'borrower'       => ['name' => 'Cliente'],
+        'servicesAmount' => 10.5,
+    ], JSON_THROW_ON_ERROR);
+    $mock = (new MockTransport())->push(new Response(200, [], $body));
+    $client = buildSvcClient($mock);
+
+    expect($client->serviceInvoices->getStatus('abc', 'inv-001'))->toBe([
+        'id'          => 'inv-001',
+        'status'      => 'Issued',
+        'flowStatus'  => 'Issued',
+        'flowMessage' => null,
+    ]);
+});
+
+it('getStatus omits status fields the API did not send', function (): void {
+    $mock = (new MockTransport())->push(new Response(200, [], '{"id":"inv-002","flowStatus":"WaitingSend"}'));
+    $client = buildSvcClient($mock);
+
+    expect($client->serviceInvoices->getStatus('abc', 'inv-002'))->toBe([
+        'id'         => 'inv-002',
+        'flowStatus' => 'WaitingSend',
+    ]);
+});
+
 it('surfaces 404 as NotFoundException', function (): void {
     $mock = (new MockTransport())
         ->push(new Response(404, [], '{"message":"not found"}'));

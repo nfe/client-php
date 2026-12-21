@@ -76,7 +76,7 @@ if ($result instanceof Pending) {
 
 ## Loop de polling manual
 
-Para NFS-e, faça polling com `getStatus()` (endpoint leve de status) até um
+Para NFS-e, faça polling com `getStatus()` (lê a nota e devolve só os campos de status) até um
 **estado terminal**, decidido por `Nfe\Util\FlowStatus::isTerminal()`:
 
 ```php

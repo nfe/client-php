@@ -112,6 +112,50 @@ $nfe->legalEntityLookup->getBasicInfo('12.345.678/0001-90');
 > de serviços de dados. Provisione uma `dataApiKey` com o plano de dados e o
 > SDK fará o roteamento automaticamente.
 
+## Chave de API v2 (`brs_` e `brg_`)
+
+Conta nova da NFE.io recebe a chave de API v2, criada no app.nfe.io. Quem já
+tem a chave v1 continua usando a v1.
+
+Desde a 3.6.0, o SDK envia a chave crua no cabeçalho `Authorization`, sem
+prefixo. Esse formato serve para as duas versões da chave. Até a 3.5.1, o SDK
+enviava `Authorization: Basic <chave>`, e a API recusa a chave v2 nesse formato
+com HTTP 401. Para usar a chave v2, atualize para a 3.6.0 ou posterior.
+
+```php
+$nfe = new Client(apiKey: $_ENV['NFE_API_KEY']); // chave v1 ou chave v2 (brs_…)
+```
+
+Ao criar a chave v2 no app.nfe.io:
+
+- **Escolha uma assinatura só.** Assim a chave recebe o prefixo `brs_`. As
+  rotas que o SDK usa (`/v1/companies/{id}/…`) não informam a assinatura. A
+  chave `brg_`, criada para a conta inteira ou para mais de uma assinatura, não
+  alcança essas rotas. A API recusa a chave com 403
+  `token.resource_out_of_scope` nas rotas de notas e com 404
+  `token.subscription_unresolved` nos webhooks da conta.
+- **Marque as permissões das operações que você usa**, por exemplo emitir e
+  consultar NFS-e e consultar e gerenciar webhooks. Se a chave também tiver as
+  permissões das consultas de dados, ela serve às duas famílias: sem
+  `dataApiKey`, o SDK usa a `apiKey` nas consultas.
+
+**Limitação atual:** enquanto a chave v2 não receber as permissões de leitura do
+cadastro da empresa (`taxpayer:read`) e do certificado
+(`taxpayer.certificate:read`), situação verificada em dezembro de 2026, os
+métodos de `$nfe->companies` que leem empresas ou certificados lançam
+`Nfe\Exception\AuthorizationException` (HTTP 403) com chave v2. As operações de
+NFS-e, NF-e e webhooks não dependem dessas permissões. O corpo da resposta
+informa a permissão que falta:
+
+```php
+try {
+    $nfe->companies->list();
+} catch (Nfe\Exception\AuthorizationException $e) {
+    $problema = json_decode($e->responseBody ?? '', true);
+    echo $problema['missingPermission']['key'] ?? 'sem detalhe'; // ex.: taxpayer:read
+}
+```
+
 ## Recursos (paridade com o SDK Node.js)
 
 | Propriedade | Família de endpoints |

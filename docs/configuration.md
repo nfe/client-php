@@ -32,7 +32,7 @@ $nfe = new Client(
 
 | Argumento | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `apiKey` | `?string` | `null` | Chave principal. Obrigatória quando `config` não é informado. |
+| `apiKey` | `?string` | `null` | Chave principal: chave v1 ou chave v2 (`brs_…`). Obrigatória quando `config` não é informado. |
 | `dataApiKey` | `?string` | `null` | Chave dos serviços de dados (CEP/CNPJ/CPF/consultas). Fallback para `apiKey`. |
 | `config` | `?Nfe\Config` | `null` | Quando informado, **os demais argumentos de conveniência são ignorados**. |
 | `environment` | `Nfe\Environment` | `Environment::Production` | Metadado declarativo — **nunca** altera endpoint ou chave. `Sandbox` está **deprecated** (emite `E_USER_DEPRECATED`); veja [Ambientes na NFE.io](#ambientes-na-nfeio). |
@@ -50,6 +50,21 @@ antes de qualquer requisição HTTP. Veja [Tratamento de erros](./errors.md).
 O SDK **não** lê `NFE_API_KEY`/`NFE_DATA_API_KEY` automaticamente — resolva as
 variáveis você mesmo (`$_ENV`, `getenv()`, secrets do framework) e passe-as ao
 construtor.
+:::
+
+:::note Chave de API v2 (`brs_` e `brg_`)
+Desde a 3.6.0, o SDK envia a chave crua no cabeçalho `Authorization`, sem
+prefixo. Esse formato serve para a chave v1 e para a chave v2. Até a 3.5.1, o SDK
+enviava `Basic <chave>`, e a API recusa a chave v2 nesse formato (HTTP 401).
+
+Crie a chave v2 para **uma assinatura só** (prefixo `brs_`). A chave `brg_`
+(conta inteira ou mais de uma assinatura) não alcança as rotas do SDK: a API
+responde 403 `token.resource_out_of_scope` nas rotas de notas e 404
+`token.subscription_unresolved` nos webhooks da conta. Enquanto a chave v2 não
+receber as permissões `taxpayer:read` e `taxpayer.certificate:read` (situação
+verificada em dezembro de 2026), os métodos de `companies` que leem empresas ou
+certificados lançam `AuthorizationException` (HTTP 403). Veja a seção "Chave de
+API v2" do README.
 :::
 
 ## Opções avançadas — somente em `Nfe\Config`
