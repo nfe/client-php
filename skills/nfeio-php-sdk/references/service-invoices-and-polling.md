@@ -124,6 +124,7 @@ getCompaniesWithExpiringCertificates(int $thresholdDays = 30, ?RequestOptions $o
 
 - **Certificate WRITE is not implemented** (no `uploadCertificate`/`validateCertificate` — transport is JSON-only). Only the read helpers above.
 - `CertificateStatus` computes `daysUntilExpiration`/`isExpiringSoon` client-side from `expiresOn`.
+- `getCompaniesWithCertificates()`/`getCompaniesWithExpiringCertificates()` skip a company whose certificate read fails (e.g. 404), but **rethrow** `AuthenticationException` (401) and `AuthorizationException` (403): a credential or permission failure must not become an empty "nothing expiring" list. API keys v2 cannot read certificates, so with a v2 key these helpers throw `AuthorizationException`.
 
 ## `$nfe->legalPeople` (PJ) and `$nfe->naturalPeople` (PF) — Company-scoped
 

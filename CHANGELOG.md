@@ -7,6 +7,31 @@ e este projeto segue [Versionamento Semântico](https://semver.org/lang/pt-BR/sp
 
 ## [Unreleased]
 
+## [3.6.1] — 2026-12-21
+
+### Corrigido
+
+- **Varredura de certificados não engole mais falha de credencial ou de
+  permissão**: `getCompaniesWithCertificates()` e
+  `getCompaniesWithExpiringCertificates()` pulavam qualquer empresa cujo
+  certificado não pudesse ser lido (`catch (Throwable)`). Com uma chave sem
+  permissão para ler certificados, o resultado era uma lista vazia, sem erro: um
+  monitor de vencimento concluía "nenhum certificado vencendo" sem ter lido
+  nenhum. Agora os dois métodos relançam `AuthenticationException` (401) e
+  `AuthorizationException` (403). Os demais erros de uma empresa, como 404,
+  continuam fazendo o método pular essa empresa.
+
+### Documentação
+
+- **Certificado digital com chave v2**: a documentação da 3.6.0 tratava a
+  leitura do certificado como uma permissão que a chave v2 ainda iria receber.
+  Na verdade, a leitura do certificado não está disponível para chave de API,
+  por decisão da plataforma. Com chave v2, `getCertificateStatus()`,
+  `checkCertificateExpiration()`, `getCompaniesWithCertificates()` e
+  `getCompaniesWithExpiringCertificates()` lançam `AuthorizationException`. O
+  README, o `docs/configuration.md` e a skill `nfeio-php-sdk` foram corrigidos.
+  A leitura de empresas continua dependendo da permissão `taxpayer:read`.
+
 ## [3.6.0] — 2026-12-21
 
 ### Adicionado

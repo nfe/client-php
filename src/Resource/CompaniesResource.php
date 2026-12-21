@@ -6,6 +6,8 @@ namespace Nfe\Resource;
 
 use DateTimeImmutable;
 use Exception;
+use Nfe\Exception\AuthenticationException;
+use Nfe\Exception\AuthorizationException;
 use Nfe\Http\RequestOptions;
 use Nfe\Resource\Dto\Companies\CertificateStatus;
 use Nfe\Resource\Dto\Companies\Company;
@@ -212,7 +214,18 @@ final class CompaniesResource extends AbstractResource
     }
 
     /**
+     * Empresas com certificado digital cadastrado.
+     *
+     * Erros ao ler o certificado de uma empresa fazem o método pular essa
+     * empresa, exceto falha de credencial ou de permissão: essas atingem todas
+     * as empresas e são relançadas, para não virar uma lista vazia em silêncio.
+     *
      * @return list<Company>
+     *
+     * @throws AuthenticationException Chave inválida (HTTP 401).
+     * @throws AuthorizationException  Chave sem permissão para listar empresas ou
+     *                                 ler o certificado (HTTP 403). A chave de API
+     *                                 v2 não lê certificado.
      */
     public function getCompaniesWithCertificates(?RequestOptions $options = null): array
     {
@@ -226,6 +239,10 @@ final class CompaniesResource extends AbstractResource
                 if ($status->hasCertificate) {
                     $matches[] = $company;
                 }
+            } catch (AuthenticationException | AuthorizationException $e) {
+                // Credential or permission failure hits every company: skipping it
+                // would turn "cannot check" into "no certificates". Let it surface.
+                throw $e;
             } catch (Throwable) {
                 // Skip companies for which we cannot fetch certificate status.
             }
@@ -234,7 +251,19 @@ final class CompaniesResource extends AbstractResource
     }
 
     /**
+     * Empresas cujo certificado digital vence em até `$thresholdDays` dias.
+     *
+     * Erros ao ler o certificado de uma empresa fazem o método pular essa
+     * empresa, exceto falha de credencial ou de permissão: essas atingem todas
+     * as empresas e são relançadas. Sem isso, um monitor de vencimento
+     * concluiria "nenhum certificado vencendo" sem ter lido nenhum.
+     *
      * @return list<Company>
+     *
+     * @throws AuthenticationException Chave inválida (HTTP 401).
+     * @throws AuthorizationException  Chave sem permissão para listar empresas ou
+     *                                 ler o certificado (HTTP 403). A chave de API
+     *                                 v2 não lê certificado.
      */
     public function getCompaniesWithExpiringCertificates(
         int $thresholdDays = 30,
@@ -250,6 +279,10 @@ final class CompaniesResource extends AbstractResource
                 if ($status->isExpiringSoon === true) {
                     $matches[] = $company;
                 }
+            } catch (AuthenticationException | AuthorizationException $e) {
+                // Same as getCompaniesWithCertificates(): never report "nothing
+                // expiring" when the key cannot read the certificates at all.
+                throw $e;
             } catch (Throwable) {
                 // Skip on error.
             }

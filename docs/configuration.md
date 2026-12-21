@@ -61,10 +61,12 @@ Crie a chave v2 para **uma assinatura só** (prefixo `brs_`). A chave `brg_`
 (conta inteira ou mais de uma assinatura) não alcança as rotas do SDK: a API
 responde 403 `token.resource_out_of_scope` nas rotas de notas e 404
 `token.subscription_unresolved` nos webhooks da conta. Enquanto a chave v2 não
-receber as permissões `taxpayer:read` e `taxpayer.certificate:read` (situação
-verificada em dezembro de 2026), os métodos de `companies` que leem empresas ou
-certificados lançam `AuthorizationException` (HTTP 403). Veja a seção "Chave de
-API v2" do README.
+receber a permissão `taxpayer:read` (situação verificada em dezembro de 2026), os
+métodos de `companies` que leem empresas lançam `AuthorizationException`
+(HTTP 403). A leitura do certificado digital não está disponível para chave de
+API, por decisão da plataforma: com chave v2, os métodos de certificado de
+`companies` também lançam `AuthorizationException`. Veja a seção "Chave de API
+v2" do README.
 :::
 
 ## Opções avançadas — somente em `Nfe\Config`

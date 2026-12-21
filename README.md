@@ -139,13 +139,20 @@ Ao criar a chave v2 no app.nfe.io:
   permissões das consultas de dados, ela serve às duas famílias: sem
   `dataApiKey`, o SDK usa a `apiKey` nas consultas.
 
-**Limitação atual:** enquanto a chave v2 não receber as permissões de leitura do
-cadastro da empresa (`taxpayer:read`) e do certificado
-(`taxpayer.certificate:read`), situação verificada em dezembro de 2026, os
-métodos de `$nfe->companies` que leem empresas ou certificados lançam
-`Nfe\Exception\AuthorizationException` (HTTP 403) com chave v2. As operações de
-NFS-e, NF-e e webhooks não dependem dessas permissões. O corpo da resposta
-informa a permissão que falta:
+**Limitações da chave v2:**
+
+- **Empresas:** enquanto a chave v2 não receber a permissão de leitura do
+  cadastro da empresa (`taxpayer:read`), situação verificada em dezembro de
+  2026, os métodos de `$nfe->companies` que leem empresas lançam
+  `Nfe\Exception\AuthorizationException` (HTTP 403).
+- **Certificado digital:** a leitura do certificado não está disponível para
+  chave de API, por decisão da plataforma. Com chave v2, `getCertificateStatus()`,
+  `checkCertificateExpiration()`, `getCompaniesWithCertificates()` e
+  `getCompaniesWithExpiringCertificates()` lançam `AuthorizationException`
+  (HTTP 403). Confira o certificado no app.nfe.io.
+
+As operações de NFS-e, NF-e e webhooks não dependem dessas permissões. O corpo
+da resposta informa a permissão que falta:
 
 ```php
 try {
