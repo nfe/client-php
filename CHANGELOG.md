@@ -7,6 +7,8 @@ e este projeto segue [Versionamento Semântico](https://semver.org/lang/pt-BR/sp
 
 ## [Unreleased]
 
+## [3.6.1] — 2026-12-21
+
 ### Corrigido
 
 - **Varredura de certificados não engole mais falha de credencial ou de
