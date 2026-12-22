@@ -7,6 +7,16 @@ e este projeto segue [Versionamento Semântico](https://semver.org/lang/pt-BR/sp
 
 ## [Unreleased]
 
+### Documentação
+
+- **Leitura de empresas com chave v2**: o README, o `docs/configuration.md` e a
+  skill `nfeio-php-sdk` diziam que a chave v2 ainda não recebia `taxpayer:read`.
+  A permissão aparece no app.nfe.io desde 21/12/2026, com o nome "Consultar
+  emitente". Quem criou a chave sem ela precisa criar outra.
+- **Prefixo `Basic`**: desde 22/12/2026, a API também aceita a chave v2 no formato
+  que o SDK enviava até a 3.5.1. A chave sem prefixo continua sendo o formato
+  documentado.
+
 ## [3.6.1] — 2026-12-21
 
 ### Corrigido
