@@ -55,15 +55,21 @@ construtor.
 :::note Chave de API v2 (`brs_` e `brg_`)
 Desde a 3.6.0, o SDK envia a chave crua no cabeçalho `Authorization`, sem
 prefixo. Esse formato serve para a chave v1 e para a chave v2. Até a 3.5.1, o SDK
-enviava `Basic <chave>`, e a API recusa a chave v2 nesse formato (HTTP 401).
+enviava `Basic <chave>`. A API recusava a chave v2 nesse formato (HTTP 401) e
+passou a aceitá-lo em 22/12/2026. Prefira a 3.6.0 ou posterior: a chave sem
+prefixo é o formato documentado.
 
 Crie a chave v2 para **uma assinatura só** (prefixo `brs_`). A chave `brg_`
 (conta inteira ou mais de uma assinatura) não alcança as rotas do SDK: a API
 responde 403 `token.resource_out_of_scope` nas rotas de notas e 404
-`token.subscription_unresolved` nos webhooks da conta. Enquanto a chave v2 não
-receber a permissão `taxpayer:read` (situação verificada em dezembro de 2026), os
-métodos de `companies` que leem empresas lançam `AuthorizationException`
-(HTTP 403). A leitura do certificado digital não está disponível para chave de
+`token.subscription_unresolved` nos webhooks da conta.
+
+Os métodos de `companies` que leem empresas exigem a permissão **Consultar
+emitente** (`taxpayer:read`), oferecida no app.nfe.io desde 21/12/2026. Com uma
+chave criada sem ela, eles lançam `AuthorizationException` (HTTP 403). Não dá
+para mudar as permissões de uma chave pronta: crie outra.
+
+A leitura do certificado digital não está disponível para chave de
 API, por decisão da plataforma: com chave v2, os métodos de certificado de
 `companies` também lançam `AuthorizationException`. Veja a seção "Chave de API
 v2" do README.

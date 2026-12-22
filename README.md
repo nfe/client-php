@@ -119,8 +119,9 @@ tem a chave v1 continua usando a v1.
 
 Desde a 3.6.0, o SDK envia a chave crua no cabeçalho `Authorization`, sem
 prefixo. Esse formato serve para as duas versões da chave. Até a 3.5.1, o SDK
-enviava `Authorization: Basic <chave>`, e a API recusa a chave v2 nesse formato
-com HTTP 401. Para usar a chave v2, atualize para a 3.6.0 ou posterior.
+enviava `Authorization: Basic <chave>`. A API recusava a chave v2 nesse formato
+(HTTP 401) e passou a aceitá-lo em 22/12/2026. Mesmo assim, prefira a 3.6.0 ou
+posterior: a chave sem prefixo é o formato documentado.
 
 ```php
 $nfe = new Client(apiKey: $_ENV['NFE_API_KEY']); // chave v1 ou chave v2 (brs_…)
@@ -135,15 +136,17 @@ Ao criar a chave v2 no app.nfe.io:
   `token.resource_out_of_scope` nas rotas de notas e com 404
   `token.subscription_unresolved` nos webhooks da conta.
 - **Marque as permissões das operações que você usa**, por exemplo emitir e
-  consultar NFS-e e consultar e gerenciar webhooks. Se a chave também tiver as
+  consultar NFS-e e consultar e gerenciar webhooks. Para usar os métodos de
+  `$nfe->companies` que leem empresas, marque **Consultar emitente**. Não dá para
+  mudar as permissões de uma chave pronta: crie outra. Se a chave também tiver as
   permissões das consultas de dados, ela serve às duas famílias: sem
   `dataApiKey`, o SDK usa a `apiKey` nas consultas.
 
 **Limitações da chave v2:**
 
-- **Empresas:** enquanto a chave v2 não receber a permissão de leitura do
-  cadastro da empresa (`taxpayer:read`), situação verificada em dezembro de
-  2026, os métodos de `$nfe->companies` que leem empresas lançam
+- **Empresas:** ler empresas exige a permissão **Consultar emitente**
+  (`taxpayer:read`), oferecida no app.nfe.io desde 21/12/2026. Com uma chave
+  criada sem ela, os métodos de `$nfe->companies` que leem empresas lançam
   `Nfe\Exception\AuthorizationException` (HTTP 403).
 - **Certificado digital:** a leitura do certificado não está disponível para
   chave de API, por decisão da plataforma. Com chave v2, `getCertificateStatus()`,
@@ -151,7 +154,8 @@ Ao criar a chave v2 no app.nfe.io:
   `getCompaniesWithExpiringCertificates()` lançam `AuthorizationException`
   (HTTP 403). Confira o certificado no app.nfe.io.
 
-As operações de NFS-e, NF-e e webhooks não dependem dessas permissões. O corpo
+As operações de NFS-e, NF-e e webhooks não dependem da leitura de empresas nem de
+certificados. O corpo
 da resposta informa a permissão que falta:
 
 ```php
